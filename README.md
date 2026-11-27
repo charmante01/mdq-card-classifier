@@ -60,4 +60,4 @@ because it never penalizes a card for looking like a business.
 
 ## Data
 
-Sourced from MDQ Case Competition. Not included due to competition terms.
+The project uses synthetic data from the MDQ Case Competition. The original dataset files are not included due to competition terms. The saved notebook outputs show sample synthetic records; they do not contain real card numbers or real customer transactions.
