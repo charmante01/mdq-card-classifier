@@ -1,4 +1,4 @@
-# mdq-card-classifier
+# detecting-business-activity-in-transaction-data
 Detecting hidden entrepreneurs among consumer bank cards using PU Learning
 # MDQ Card Classifier — Finding Hidden Entrepreneurs
 
