@@ -1,0 +1,5 @@
+# Exclude Jupyter notebooks and the static case-study showcase from GitHub Linguist
+# language statistics so Python is detected as the repository's primary language.
+MDQ_card_classifier_v17_clean.ipynb linguist-documentation linguist-detectable=false
+*.ipynb linguist-documentation linguist-detectable=false
+docs/** linguist-documentation linguist-detectable=false

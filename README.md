@@ -52,24 +52,37 @@ The reference notebook (`MDQ_card_classifier_v17_clean.ipynb`) was run on the co
 
 ```text
 .
+├── docs/
+│   └── index.html          # Static offline case-study showcase (GitHub Pages / Netlify ready)
 ├── src/mdq_card_classifier/
 │   ├── __init__.py
 │   ├── __main__.py
-│   ├── cli.py              # CLI entry point (mdq-classifier)
+│   ├── cli.py              # CLI entry point (mdq-classifier, including --report)
 │   ├── constants.py        # Feature lists, B2B MCC codes, defaults
 │   ├── features.py         # Transaction signals, card aggregation, leakage-free split
 │   ├── models.py           # LogReg, Naive LightGBM, PU Bagging, proxy heuristics
-│   └── pipeline.py         # End-to-end orchestration and CSV/JSON export
+│   ├── pipeline.py         # End-to-end orchestration and CSV/JSON export
+│   └── report.py           # Standalone offline interactive HTML report generator
 ├── tests/
 │   ├── test_features.py    # Unit tests for signals, aggregation, leakage-free split
-│   └── test_pipeline.py    # Unit tests + end-to-end synthetic Parquet & CLI smoke tests
+│   ├── test_pipeline.py    # Unit tests + end-to-end synthetic Parquet & CLI smoke tests
+│   └── test_report.py      # Report generation, HTML escaping, and docs/index.html validation
 ├── MDQ_card_classifier_v17_clean.ipynb  # Original exploratory notebook with saved outputs
-├── .github/workflows/ci.yml             # GitHub Actions pytest CI
+├── .gitattributes                       # Excludes notebook and docs/ from GitHub language stats
+├── .github/workflows/ci.yml             # GitHub Actions pytest & static showcase CI
 ├── pyproject.toml
 ├── requirements.txt
 ├── LICENSE
 └── README.md
 ```
+
+## Static Interactive Case Study (`docs/index.html`)
+
+A self-contained, zero-CDN interactive showcase is published in [`docs/index.html`](docs/index.html) using only the recorded metrics and checkpoints from `MDQ_card_classifier_v17_clean.ipynb` (held-out 3-model comparison, 7 recorded probability threshold checkpoints across 80,000 consumer cards, Top-K checkpoints, recorded Top-10 candidate preview, 30-bag feature importance stability with mean ± std and CV, feature-subset ablations, and Limitations & Caveats).
+
+- **Offline preview:** open `docs/index.html` directly in any browser (no external scripts, fonts, or CDNs required).
+- **GitHub Pages:** enable Pages in repository settings with source `main` / `/docs`.
+- **Netlify:** set the publish directory to `docs` (no build command needed).
 
 ## Installation and Usage
 
@@ -94,13 +107,21 @@ mdq-classifier \
   --business path/to/business_cards_MDQ.parquet \
   --consumer path/to/consumer_cards_MDQ.parquet \
   --merchants path/to/merchants_reference.parquet \
-  --output-dir outputs
+  --output-dir outputs \
+  --report
 ```
 
 This writes:
 - `outputs/hidden_entrepreneurs.csv` — top-N ranked consumer candidates with `pu_proba`, `ordinary_proba`, and `plausible_business`
 - `outputs/pu_feature_importance.csv` — mean/std/min/max split importance and CV across PU bags
-- `outputs/metrics.json` — dataset counts, held-out test metrics for all three models, and candidate summary
+- `outputs/metrics.json` — dataset counts, held-out test metrics for all three models, training bag config, and candidate summary
+- `outputs/report.html` — standalone offline interactive HTML report when `--report` is passed (pass `--report path/to/custom.html` for a custom location)
+
+You can also regenerate an interactive report from an existing artifact directory without retraining:
+
+```bash
+python -m mdq_card_classifier.report --input-dir outputs --output outputs/report.html
+```
 
 ## License
 

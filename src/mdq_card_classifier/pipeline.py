@@ -172,6 +172,12 @@ def run_pipeline(
             "proxy_precision": round(proxy_precision, 6),
             "bus_avg_amount_q25": round(bundle.bus_avg_amount_q25, 2),
         },
+        "training": {
+            "n_bags": int(n_bags),
+            "pu_n_estimators": int(pu_n_estimators),
+            "lgbm_n_estimators": int(lgbm_n_estimators),
+            "random_state": int(random_state),
+        },
     }
     (out_path / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 

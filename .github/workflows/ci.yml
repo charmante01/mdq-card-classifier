@@ -19,3 +19,18 @@ jobs:
           pip install -e ".[dev]"
       - name: Run pytest
         run: pytest -v
+      - name: Verify docs/index.html inline JS syntax
+        run: |
+          python - <<'PY'
+          import pathlib, re, subprocess, tempfile
+
+          html_text = pathlib.Path("docs/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?![^>]*application/json)[^>]*>(.*?)</script>", html_text, flags=re.S)
+          assert scripts, "Expected inline JavaScript block in docs/index.html"
+          for idx, block in enumerate(scripts):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as f:
+                  f.write(block)
+                  tmp_js = f.name
+              subprocess.run(["node", "--check", tmp_js], check=True)
+          print(f"Verified {len(scripts)} inline JS block(s) in docs/index.html")
+          PY
