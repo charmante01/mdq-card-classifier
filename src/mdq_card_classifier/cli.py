@@ -15,6 +15,9 @@ from .constants import (
     TARGET_HIDDEN_CARDS,
 )
 from .pipeline import run_pipeline
+from .report import generate_report
+
+_DEFAULT_REPORT_SENTINEL = "__DEFAULT_REPORT_PATH__"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -72,6 +75,14 @@ def build_parser() -> argparse.ArgumentParser:
         default=RANDOM_STATE,
         help=f"Random seed (default: {RANDOM_STATE}).",
     )
+    parser.add_argument(
+        "--report",
+        nargs="?",
+        const=_DEFAULT_REPORT_SENTINEL,
+        default=None,
+        metavar="HTML_PATH",
+        help="Generate a standalone offline interactive HTML report (defaults to <output-dir>/report.html).",
+    )
     return parser
 
 
@@ -89,6 +100,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         pu_n_estimators=args.pu_n_estimators,
         random_state=args.random_state,
     )
+    if args.report is not None:
+        target = None if args.report == _DEFAULT_REPORT_SENTINEL else args.report
+        generate_report(result.output_dir, target)
     print(json.dumps(result.metrics, indent=2))
     return 0
 
